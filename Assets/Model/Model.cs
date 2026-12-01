@@ -2,8 +2,8 @@ using UnityEngine;
 using System.Collections.Generic;
 public class Model
 {
-    List<Vector3> vertices  = new List<Vector3>();
-    List<Vector3Int> faces = new List< Vector3Int>();
+    public List<Vector3> vertices  = new List<Vector3>();
+    public List<Vector3Int> faces = new List< Vector3Int>();
 
 
     public Model()
@@ -138,9 +138,99 @@ public class Model
 
     }
 
-    
+    Vector2 CalculateFrontBackUV(Vector3 vertex)
+    {
+        float u = (vertex.x + 1.5f) / 3.0f;
+        float v = (vertex.y + 3.5f) / 7.0f;
 
-    
+        return new Vector2(u, v);
+    }
+
+    Vector2 CalculateSideUV(Vector3Int face, int vertexIndex)
+    {
+        Vector3 a = vertices[face.x];
+        Vector3 b = vertices[face.y];
+        Vector3 c = vertices[face.z];
+
+        Vector3 current = vertices[vertexIndex];
+
+        // Find the two vertices that are on the same Z plane.
+        Vector3 edgeA = a;
+        Vector3 edgeB = b;
+
+        if (Mathf.Approximately(a.z, b.z))
+        {
+            edgeA = a;
+            edgeB = b;
+        }
+        else if (Mathf.Approximately(a.z, c.z))
+        {
+            edgeA = a;
+            edgeB = c;
+        }
+        else
+        {
+            edgeA = b;
+            edgeB = c;
+        }
+
+        // Use the original vertex indices to give the edge
+        // a consistent texture direction.
+        int indexA = face.x;
+        int indexB = face.y;
+
+        if (Mathf.Approximately(edgeA.x, a.x) &&
+            Mathf.Approximately(edgeA.y, a.y) &&
+            Mathf.Approximately(edgeA.z, a.z))
+        {
+            indexA = face.x;
+        }
+        else if (Mathf.Approximately(edgeA.x, b.x) &&
+                 Mathf.Approximately(edgeA.y, b.y) &&
+                 Mathf.Approximately(edgeA.z, b.z))
+        {
+            indexA = face.y;
+        }
+        else
+        {
+            indexA = face.z;
+        }
+
+        if (Mathf.Approximately(edgeB.x, a.x) &&
+            Mathf.Approximately(edgeB.y, a.y) &&
+            Mathf.Approximately(edgeB.z, a.z))
+        {
+            indexB = face.x;
+        }
+        else if (Mathf.Approximately(edgeB.x, b.x) &&
+                 Mathf.Approximately(edgeB.y, b.y) &&
+                 Mathf.Approximately(edgeB.z, b.z))
+        {
+            indexB = face.y;
+        }
+        else
+        {
+            indexB = face.z;
+        }
+
+        int baseA = indexA % 14;
+        int baseB = indexB % 14;
+
+        float vCoord = baseA < baseB ? 0f : 1f;
+
+        // If this is the other edge vertex, use the opposite V.
+        if (vertexIndex == indexB)
+            vCoord = baseA < baseB ? 1f : 0f;
+
+        // The U coordinate represents the extrusion depth.
+        float uCoord = current.z / 0.5f;
+
+        return new Vector2(uCoord, vCoord);
+    }
+
+
+
+
     public GameObject CreateUnityGameObject()
     {
         Mesh mesh = new Mesh();
@@ -153,7 +243,7 @@ public class Model
         List<int> dummy_indices = new List<int>();
         List<Vector2> text_coords = new List<Vector2>();
         List<Vector3> normalz = new List<Vector3>();
-//fghfg
+
         for (int i = 0; i < faces.Count; i++)
             if (i < 10){
                 {
