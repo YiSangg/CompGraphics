@@ -11,7 +11,8 @@ public class GraphicsPipeline : MonoBehaviour
 
     void Start()
     {
-        string filePath = Path.Combine(Application.dataPath, "Data.txt");
+        
+        string filePath = Path.Combine(Application.dataPath, "Data.txt"); // Written by AI - Automatically writes the vertices into a Data.txt
         writer = new StreamWriter(filePath, false);
 
         try
@@ -86,7 +87,7 @@ public class GraphicsPipeline : MonoBehaviour
 
             writeMatrixToFile(
                 rotationScaleMatrix,
-                "SINGLE MATRIX OF TRANSFORMATIONS (ROTATION AND SCALE)",
+                "SINGLE MATRIX OF TRANSFORMATIONS",
                 "------------------------------------"
             );
 
@@ -133,7 +134,7 @@ public class GraphicsPipeline : MonoBehaviour
 
             writeMatrixToFile(
                 transformationMatrix,
-                "SINGLE MATRIX OF TRANSFORMATIONS (ROTATION, SCALE AND TRANSLATION)",
+                "SINGLE MATRIX OF TRANSFORMATIONS",
                 "------------------------------------"
             );
 
@@ -295,7 +296,7 @@ public class GraphicsPipeline : MonoBehaviour
     }
 
 
-    // WRITE MATRIX TO FILE
+    // WRITE MATRIX TO FILE -- AI
 
     private void writeMatrixToFile(
         Matrix4x4 matrix,
@@ -320,7 +321,7 @@ public class GraphicsPipeline : MonoBehaviour
     }
 
 
-    // WRITE VECTORS TO FILE
+    // WRITE VECTORS TO FILE -- AI
 
     private void writeVectorsToFile(
         List<Vector4> verts,
@@ -392,6 +393,7 @@ public class GraphicsPipeline : MonoBehaviour
     void Update()
     {
 
+
     }
 
 
@@ -399,38 +401,51 @@ public class GraphicsPipeline : MonoBehaviour
 
     bool LineClip(ref Vector2 start, ref Vector2 end)
     {
-        /*
-        OutCode startOC = new Outcode(start);
+      
+        OutCode startOC = new OutCode(start);
+
+        OutCode endOC = new OutCode(end);
+
+        OutCode inViewPort = new OutCode(false, false, false, false);
+
+
+        if ((startOC == inViewPort) && (endOC == inViewPort)){
+            return true;
+        } 
+
+        if ((startOC * endOC ) != inViewPort ){
+            return false;
+        }
 
         if (startOC == inViewPort)
         {
             return LineClip(ref end, ref start);
         }
 
-        if (startOC.up)
+        if (startOC.u)
         {
             start = Intercept(start, end, 0);
             return LineClip(ref start, ref end);
         }
 
-        if (startOC.down)
+        if (startOC.d)
         {
             start = Intercept(start, end, 1);
             return LineClip(ref start, ref end);
         }
 
-        if (startOC.left)
+        if (startOC.l)
         {
             start = Intercept(start, end, 2);
             return LineClip(ref start, ref end);
         }
 
-        if (startOC.right)
+        if (startOC.r)
         {
             start = Intercept(start, end, 3);
             return LineClip(ref start, ref end);
         }
-        */
+        
 
         return false;
     }

@@ -130,10 +130,10 @@ public class Model
         faces.Add(new Vector3Int(23,22,8));
         faces.Add(new Vector3Int(23,8,9));
 
-        for (int i = 0; i < vertices.Count; i++)
+        /*for (int i = 0; i < vertices.Count; i++)
         {
             Debug.Log($"Base Vertex {i}: {vertices[i].ToString("F3")}");
-        }
+        }*/
 
 
     }
@@ -275,8 +275,8 @@ public class Model
 
         mesh.vertices = coords.ToArray();
         mesh.triangles = dummy_indices.ToArray();
-        /*mesh.uv = text_coords.ToArray();
-        mesh.normals = normalz.ToArray();*/
+        mesh.uv = text_coords.ToArray();
+        mesh.normals = normalz.ToArray();
         mesh_filter.mesh = mesh;
 
         return newGO;

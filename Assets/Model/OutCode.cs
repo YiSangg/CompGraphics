@@ -3,10 +3,10 @@ using UnityEngine;
 
 public class OutCode
 {
-    bool u;
-    bool d;
-    bool l;
-    bool r;
+    public bool u;
+    public bool d;
+    public bool l;
+    public bool r;
 
     // Constructor using a Vector2 point
     public OutCode(Vector2 point)
@@ -57,10 +57,10 @@ public class OutCode
         );
     }
 
-    // Equality operator
+    // Equality operator // Written by AI
     public static bool operator ==(OutCode a, OutCode b)
     {
-        if (ReferenceEquals(a, b))
+        if (ReferenceEquals(a, b)) 
             return true;
 
         if (a is null || b is null)
@@ -72,7 +72,7 @@ public class OutCode
                a.r == b.r;
     }
 
-    // Inequality operator
+    // Inequality operator // Written by AI
     public static bool operator !=(OutCode a, OutCode b)
     {
         return !(a == b);
