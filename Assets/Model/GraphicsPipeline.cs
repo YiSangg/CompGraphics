@@ -8,12 +8,15 @@ using UnityEngine;
 public class GraphicsPipeline : MonoBehaviour
 {
     StreamWriter writer;
+    public Texture2D letterTexture;
+    GameObject letterObject;
+    float angle = 0f;
 
     void Start()
     {
-        
-        string filePath = Path.Combine(Application.dataPath, "Data.txt"); // Written by AI - Automatically writes the vertices into a Data.txt
+        string filePath = Path.Combine(Application.dataPath, "Data.txt");
         writer = new StreamWriter(filePath, false);
+
 
         try
         {
@@ -23,6 +26,20 @@ public class GraphicsPipeline : MonoBehaviour
 
 
             Model myModel = new Model();
+            letterObject = myModel.CreateUnityGameObject();
+
+            letterObject.name = "Letter A";
+
+            MeshRenderer meshRenderer =
+                letterObject.GetComponent<MeshRenderer>();
+
+            Material textureMaterial =
+                new Material(Shader.Find("Standard"));
+
+            textureMaterial.mainTexture = letterTexture;
+            textureMaterial.color = Color.white;
+
+            meshRenderer.material = textureMaterial;
 
             // STEP 1: VERTICES OF YOUR LETTER
 
@@ -43,7 +60,7 @@ public class GraphicsPipeline : MonoBehaviour
             Matrix4x4 rotationMatrix =
                 Matrix4x4.TRS(
                     Vector3.zero,
-                    Quaternion.AngleAxis(-43, axis),
+                    Quaternion.AngleAxis(angle, axis),
                     Vector3.one
                 );
 
@@ -87,7 +104,7 @@ public class GraphicsPipeline : MonoBehaviour
 
             writeMatrixToFile(
                 rotationScaleMatrix,
-                "SINGLE MATRIX OF TRANSFORMATIONS",
+                "SINGLE MATRIX OF TRANSFORMATIONS (ROTATION AND SCALE)",
                 "------------------------------------"
             );
 
@@ -134,7 +151,7 @@ public class GraphicsPipeline : MonoBehaviour
 
             writeMatrixToFile(
                 transformationMatrix,
-                "SINGLE MATRIX OF TRANSFORMATIONS",
+                "SINGLE MATRIX OF TRANSFORMATIONS (ROTATION, SCALE AND TRANSLATION)",
                 "------------------------------------"
             );
 
@@ -296,7 +313,7 @@ public class GraphicsPipeline : MonoBehaviour
     }
 
 
-    // WRITE MATRIX TO FILE -- AI
+    // WRITE MATRIX TO FILE
 
     private void writeMatrixToFile(
         Matrix4x4 matrix,
@@ -321,7 +338,7 @@ public class GraphicsPipeline : MonoBehaviour
     }
 
 
-    // WRITE VECTORS TO FILE -- AI
+    // WRITE VECTORS TO FILE
 
     private void writeVectorsToFile(
         List<Vector4> verts,
@@ -392,28 +409,35 @@ public class GraphicsPipeline : MonoBehaviour
 
     void Update()
     {
+        angle += 60f * Time.deltaTime;
 
-
+        if (letterObject != null)
+        {
+            letterObject.transform.rotation =
+                Quaternion.AngleAxis(angle, Vector3.up);
+        }
     }
 
 
     // LINE CLIPPING
 
+
     bool LineClip(ref Vector2 start, ref Vector2 end)
     {
-      
-        OutCode startOC = new OutCode(start);
-
-        OutCode endOC = new OutCode(end);
-
         OutCode inViewPort = new OutCode(false, false, false, false);
 
+        OutCode startOC = new OutCode(start);
+        OutCode endOC = new OutCode(end);
 
-        if ((startOC == inViewPort) && (endOC == inViewPort)){
+        // Both endpoints are inside the viewport
+        if (startOC == inViewPort && endOC == inViewPort)
+        {
             return true;
-        } 
+        }
 
-        if ((startOC * endOC ) != inViewPort ){
+        // Both endpoints are outside on the same side
+        if ((startOC * endOC) != inViewPort)
+        {
             return false;
         }
 
@@ -445,10 +469,10 @@ public class GraphicsPipeline : MonoBehaviour
             start = Intercept(start, end, 3);
             return LineClip(ref start, ref end);
         }
-        
 
         return false;
     }
+
 
 
     // CALCULATE INTERSECTION WITH VIEWPORT EDGE

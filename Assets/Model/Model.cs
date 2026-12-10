@@ -130,10 +130,10 @@ public class Model
         faces.Add(new Vector3Int(23,22,8));
         faces.Add(new Vector3Int(23,8,9));
 
-        /*for (int i = 0; i < vertices.Count; i++)
+        for (int i = 0; i < vertices.Count; i++)
         {
             Debug.Log($"Base Vertex {i}: {vertices[i].ToString("F3")}");
-        }*/
+        }
 
 
     }
@@ -239,44 +239,66 @@ public class Model
         MeshFilter mesh_filter = newGO.AddComponent<MeshFilter>();
         MeshRenderer mesh_renderer = newGO.AddComponent<MeshRenderer>();
 
+
         List<Vector3> coords = new List<Vector3>();
         List<int> dummy_indices = new List<int>();
         List<Vector2> text_coords = new List<Vector2>();
         List<Vector3> normalz = new List<Vector3>();
 
         for (int i = 0; i < faces.Count; i++)
-            if (i < 10){
-                {
-                //Vector3 normal_for_face = normals[i];
+        {
+            Vector3Int face = faces[i];
 
-                //normal_for_face = new Vector3(normal_for_face.x, normal_for_face.y, -normal_for_face.z);
+            Vector3 a = vertices[face.x];
+            Vector3 b = vertices[face.y];
+            Vector3 c = vertices[face.z];
 
-                coords.Add(vertices[faces[i].x]); dummy_indices.Add(i * 3); //text_coords.Add(texture_coordinates[texture_index_list[i].x]); normalz.Add(normal_for_face);
+            // Add vertices
+            coords.Add(a);
+            coords.Add(b);
+            coords.Add(c);
 
-                coords.Add(vertices[faces[i].y]); dummy_indices.Add(i * 3 + 2); //text_coords.Add(texture_coordinates[texture_index_list[i].y]); normalz.Add(normal_for_face);
-
-                coords.Add(vertices[faces[i].z]); dummy_indices.Add(i * 3 + 1); //text_coords.Add(texture_coordinates[texture_index_list[i].z]); normalz.Add(normal_for_face);
-                }   
+            // Calculate UV coordinates
+            if (i < 20)
+            {
+                
+                text_coords.Add(CalculateFrontBackUV(a));
+                text_coords.Add(CalculateFrontBackUV(b));
+                text_coords.Add(CalculateFrontBackUV(c));
             }
-            else{
-{
-                //Vector3 normal_for_face = normals[i];
-
-                //normal_for_face = new Vector3(normal_for_face.x, normal_for_face.y, -normal_for_face.z);
-
-                coords.Add(vertices[faces[i].x]); dummy_indices.Add(i * 3); //text_coords.Add(texture_coordinates[texture_index_list[i].x]); normalz.Add(normal_for_face);
-
-                coords.Add(vertices[faces[i].y]); dummy_indices.Add(i * 3 + 1); //text_coords.Add(texture_coordinates[texture_index_list[i].y]); normalz.Add(normal_for_face);
-
-                coords.Add(vertices[faces[i].z]); dummy_indices.Add(i * 3 + 2); //text_coords.Add(texture_coordinates[texture_index_list[i].z]); normalz.Add(normal_for_face);
-                }   
+            else
+            {
+                
+                text_coords.Add(CalculateSideUV(face, face.x));
+                text_coords.Add(CalculateSideUV(face, face.y));
+                text_coords.Add(CalculateSideUV(face, face.z));
             }
-        
+
+            // Add triangle indices
+            if (i < 10)
+            {
+                // Front face
+                dummy_indices.Add(i * 3);
+                dummy_indices.Add(i * 3 + 2);
+                dummy_indices.Add(i * 3 + 1);
+            }
+            else
+            {
+                // Back and side faces
+                dummy_indices.Add(i * 3);
+                dummy_indices.Add(i * 3 + 1);
+                dummy_indices.Add(i * 3 + 2);
+            }
+        }
+
 
         mesh.vertices = coords.ToArray();
         mesh.triangles = dummy_indices.ToArray();
+
         mesh.uv = text_coords.ToArray();
-        mesh.normals = normalz.ToArray();
+
+        mesh.RecalculateNormals();
+
         mesh_filter.mesh = mesh;
 
         return newGO;
